@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIT AOE Event Hub</title>
+
+  <!-- Google Fonts: Cinzel, Playfair Display, Plus Jakarta Sans, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0A0C',
+            charcoal: '#141418',
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#F3D982',
+              dark: '#9B7D1D',
+            },
+            tech: {
+              emerald: '#10B981',
+              blue: '#2563EB',
+            },
+            wine: '#80182E',
+            bronze: '#D97706',
+          },
+          fontFamily: {
+            serif: ['Cinzel', 'Playfair Display', 'Georgia', 'serif'],
+            display: ['Playfair Display', 'Cinzel', 'serif'],
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #0A0A0C;
+      --bg-card: #141418;
+      --gold: #D4AF37;
+      --gold-border: rgba(212, 175, 55, 0.22);
+      --gold-glow: rgba(212, 175, 55, 0.35);
+      --emerald: #10B981;
+      --royal-blue: #2563EB;
+      --wine: #80182E;
+      --amber: #D97706;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-obsidian);
+      color: #F4F4F6;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(212, 175, 55, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(128, 24, 46, 0.08), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(212, 175, 55, 0.05), transparent 40%);
+      transition: background-color 0.45s ease, background-image 0.45s ease;
+    }
+
+    /* Technical Vibe Background when GDG or Cypher is active */
+    body.tech-mode-gdg {
+      background-color: #060B0D;
+      background-image:
+        linear-gradient(rgba(16, 185, 129, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.055) 1px, transparent 1px),
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(37, 99, 235, 0.12), transparent 38%);
+      background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+    }
+
+    body.tech-mode-cypher {
+      background-color: #06080F;
+      background-image:
+        linear-gradient(rgba(37, 99, 235, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 99, 235, 0.07) 1px, transparent 1px),
+        radial-gradient(circle at 20% 12%, rgba(37, 99, 235, 0.16), transparent 40%),
+        radial-gradient(circle at 82% 28%, rgba(16, 185, 129, 0.11), transparent 38%);
+      background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
+    }
+
+    /* Glass Card */
+    .luxury-card {
+      background: rgba(20, 20, 24, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease;
+    }
+
+    .luxury-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(212, 175, 55, 0.55);
+      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85), 0 0 24px -6px rgba(212, 175, 55, 0.22);
+    }
+
+    .tech-card-gdg {
+      border-color: rgba(16, 185, 129, 0.32);
+      background: linear-gradient(180deg, rgba(10, 22, 20, 0.92), rgba(14, 18, 22, 0.94));
+    }
+    .tech-card-gdg:hover {
+      border-color: rgba(16, 185, 129, 0.72);
+      box-shadow: 0 18px 40px -18px rgba(0,0,0,0.9), 0 0 26px -6px rgba(16, 185, 129, 0.32);
+    }
+
+    .tech-card-cypher {
+      border-color: rgba(37, 99, 235, 0.36);
+      background: linear-gradient(180deg, rgba(10, 16, 30, 0.92), rgba(13, 15, 22, 0.95));
+    }
+    .tech-card-cypher:hover {
+      border-color: rgba(37, 99, 235, 0.8);
+      box-shadow: 0 18px 40px -18px rgba(0,0,0,0.9), 0 0 28px -6px rgba(37, 99, 235, 0.36);
+    }
+
+    /* Metallic Gold Text & Shimmer */
+    .gold-gradient-text {
+      background: linear-gradient(120deg, #B89328 0%, #F5DC89 35%, #D4AF37 60%, #FFF0B8 80%, #B89328 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldShimmer 5.5s linear infinite;
+    }
+
+    @keyframes goldShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    /* Gold Button */
+    .btn-gold {
+      background: linear-gradient(135deg, #F0D271 0%, #D4AF37 50%, #A9841E 100%);
+      color: #0B0A08;
+      box-shadow: 0 8px 24px -8px rgba(212, 175, 55, 0.55);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 12px 28px -8px rgba(212, 175, 55, 0.75);
+    }
+    .btn-gold:active {
+      transform: translateY(0);
+    }
+
+    /* Pill Tabs */
+    .club-tab {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s ease, color 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .club-tab::after {
+      content: '';
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+      transform: scaleX(0);
+      transition: transform 0.25s ease;
+    }
+    .club-tab:hover {
+      transform: translateY(-2px);
+      border-color: rgba(212, 175, 55, 0.55);
+    }
+    .club-tab:hover::after,
+    .club-tab.active::after {
+      transform: scaleX(1);
+    }
+    .club-tab.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.08));
+      border-color: #D4AF37;
+      color: #F6DF92;
+      box-shadow: 0 0 20px -6px rgba(212, 175, 55, 0.48);
+    }
+    .club-tab.active-gdg {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(37, 99, 235, 0.14));
+      border-color: #10B981;
+      color: #6EE7B7;
+      box-shadow: 0 0 22px -6px rgba(16, 185, 129, 0.55);
+    }
+    .club-tab.active-gdg::after {
+      background: linear-gradient(90deg, transparent, #10B981, transparent);
+    }
+    .club-tab.active-cypher {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(16, 185, 129, 0.12));
+      border-color: #3B82F6;
+      color: #93C5FD;
+      box-shadow: 0 0 22px -6px rgba(37, 99, 235, 0.6);
+    }
+    .club-tab.active-cypher::after {
+      background: linear-gradient(90deg, transparent, #3B82F6, transparent);
+    }
+    .club-tab.active-art {
+      background: linear-gradient(135deg, rgba(128, 24, 46, 0.42), rgba(212, 175, 55, 0.16));
+      border-color: #D4AF37;
+      color: #FDE68A;
+      box-shadow: 0 0 22px -6px rgba(128, 24, 46, 0.7);
+    }
+    .club-tab.active-sports {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.34), rgba(212, 175, 55, 0.14));
+      border-color: #F59E0B;
+      color: #FCD34D;
+      box-shadow: 0 0 22px -6px rgba(217, 119, 6, 0.6);
+    }
+
+    /* Card Header Patterns */
+    .pattern-grid {
+      background-image:
+        linear-gradient(rgba(16, 185, 129, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.16) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .pattern-cypher {
+      background-image:
+        linear-gradient(rgba(59, 130, 246, 0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59, 130, 246, 0.18) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* Magical Transition Overlays (Dance, Acting, Singing, Badminton, Cricket) */
+    #magic-overlay {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #magic-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Keyframes for Club Sub-Tab Animations */
+    @keyframes dancerGlide {
+      0% { transform: translateX(-38vw) translateY(10px) scale(0.92); opacity: 0; }
+      18% { opacity: 1; }
+      50% { transform: translateX(0vw) translateY(-14px) scale(1.04); opacity: 1; }
+      82% { opacity: 1; }
+      100% { transform: translateX(38vw) translateY(8px) scale(0.95); opacity: 0; }
+    }
+    .animate-dancer-glide {
+      animation: dancerGlide 3.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    @keyframes clapSnap {
+      0%, 28% { transform: rotate(-32deg); }
+      38% { transform: rotate(0deg); }
+      46% { transform: rotate(-18deg); }
+      56%, 100% { transform: rotate(0deg); }
+    }
+    .animate-clap-top {
+      transform-origin: 18px 54px;
+      animation: clapSnap 1.4s cubic-bezier(0.2, 0.85, 0.25, 1) infinite;
+    }
+
+    @keyframes spotlightSweep {
+      0% { transform: rotate(-28deg) translateX(-18%); opacity: 0.2; }
+      50% { transform: rotate(22deg) translateX(18%); opacity: 0.65; }
+      100% { transform: rotate(-28deg) translateX(-18%); opacity: 0.2; }
+    }
+    .animate-spotlight {
+      animation: spotlightSweep 3.4s ease-in-out infinite;
+    }
+
+    @keyframes soundWave {
+      0% { transform: scale(0.65); opacity: 0.95; }
+      100% { transform: scale(2.15); opacity: 0; }
+    }
+    .animate-wave-1 { animation: soundWave 1.8s ease-out infinite; }
+    .animate-wave-2 { animation: soundWave 1.8s ease-out 0.6s infinite; }
+    .animate-wave-3 { animation: soundWave 1.8s ease-out 1.2s infinite; }
+
+    @keyframes shuttleArc {
+      0% { transform: translate(-36vw, 20vh) rotate(-25deg) scale(0.8); opacity: 0; }
+      15% { opacity: 1; }
+      50% { transform: translate(0vw, -22vh) rotate(25deg) scale(1.15); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translate(36vw, 18vh) rotate(72deg) scale(0.85); opacity: 0; }
+    }
+    .animate-shuttle {
+      animation: shuttleArc 2.8s cubic-bezier(0.32, 0.08, 0.35, 0.98) forwards;
+    }
+
+    @keyframes batSwing {
+      0% { transform: rotate(-55deg); }
+      35% { transform: rotate(-72deg); }
+      52% { transform: rotate(38deg); }
+      100% { transform: rotate(22deg); }
+    }
+    .animate-bat {
+      transform-origin: 40px 18px;
+      animation: batSwing 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes ballLaunch {
+      0%, 42% { transform: translate(-22vw, 6vh) scale(0.85); opacity: 0.9; }
+      49% { transform: translate(0vw, 2vh) scale(1.05); opacity: 1; }
+      100% { transform: translate(42vw, -28vh) scale(0.55); opacity: 0; }
+    }
+    .animate-ball {
+      animation: ballLaunch 2.4s cubic-bezier(0.18, 0.72, 0.28, 1) forwards;
+    }
+
+    /* Royal Brand Reveal Overlay */
+    #royal-reveal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+    #royal-reveal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .royal-rays {
+      background: conic-gradient(
+        from 0deg at 50% 50%,
+        transparent 0deg,
+        rgba(212, 175, 55, 0.14) 16deg,
+        transparent 34deg,
+        rgba(212, 175, 55, 0.09) 52deg,
+        transparent 74deg,
+        rgba(212, 175, 55, 0.15) 95deg,
+        transparent 118deg,
+        rgba(212, 175, 55, 0.1) 142deg,
+        transparent 168deg,
+        rgba(212, 175, 55, 0.14) 198deg,
+        transparent 224deg,
+        rgba(212, 175, 55, 0.1) 256deg,
+        transparent 288deg,
+        rgba(212, 175, 55, 0.16) 320deg,
+        transparent 360deg
+      );
+      animation: slowSpin 38s linear infinite;
+    }
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Modal Backdrop */
+    #event-modal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    #event-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #event-modal .modal-panel {
+      transform: translateY(18px) scale(0.97);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #event-modal.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Subtle pulse dot */
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .pulse-dot {
+      animation: softPulse 2s ease-in-out infinite;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0A0A0C; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.28);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.5); }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      #magic-canvas { display: none !important; }
+    }
+
+    /* Smooth View Switching (Page 1 <-> Page 2) */
+    .spa-page {
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .spa-page.page-hidden {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  </style>
+</head>
+<body class="selection:bg-gold/30 selection:text-gold-light">
+  <!-- Full-screen Non-Blocking Canvas for Butterfly Cursor Trail & Double-Click Dandelion Wishes -->
+  <canvas
+    id="magic-canvas"
+    class="fixed inset-0 z-40 h-full w-full pointer-events-none"
+    aria-hidden="true"
+  ></canvas>
+
+  <!-- ============================================================ -->
+  <!-- PAGE 1: FULL-SCREEN ROYAL LANDING PAGE                       -->
+  <!-- ============================================================ -->
+  <section
+    id="page-landing"
+    class="spa-page relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-5 py-12 text-center"
+    aria-label="MIT AOE Event Hub Landing Page"
+  >
+    <!-- Full-screen Dramatic Background Image -->
+    <img
+      src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1920&q=80"
+      alt="Grand campus night concert lights"
+      class="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-50"
+      onerror="this.style.display='none'"
+    />
+    <!-- Deep Obsidian & Champagne-Gold Vignette Overlay -->
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0A0C]/80 via-[#0A0A0C]/65 to-[#0A0A0C]/95"></div>
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.16),transparent_62%)]"></div>
+
+    <!-- Top-Right Crown Button on Landing Page -->
+    <button
+      id="landing-crown-btn"
+      type="button"
+      title="Royal Brand Reveal"
+      aria-label="Open Royal Brand Reveal"
+      class="group absolute right-5 top-5 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-gold/55 bg-obsidian/60 text-gold shadow-[0_0_22px_-4px_rgba(212,175,55,0.55)] backdrop-blur-md transition hover:scale-105 hover:border-gold-light hover:shadow-[0_0_28px_-2px_rgba(212,175,55,0.85)] sm:right-8 sm:top-7"
+    >
+      <svg class="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M2.5 18.5h19v2h-19v-2zm0-11l4.8 4.2L12 5.2l4.7 6.5L21.5 7.5l-1.8 9H4.3l-1.8-9z"/>
+      </svg>
+    </button>
+
+    <!-- Centerpiece Content -->
+    <div class="relative z-10 mx-auto flex max-w-3xl flex-col items-center">
+      <!-- Live Events Count Pill -->
+      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-black/50 px-4 py-1.5 text-xs font-medium text-emerald-300 backdrop-blur-md">
+        <span class="h-2 w-2 rounded-full bg-emerald-400 pulse-dot"></span>
+        <span id="landing-live-count">10 Live Events</span>
+      </div>
+
+      <p class="mb-3 text-xs font-semibold uppercase tracking-[0.34em] text-gold/85 sm:text-sm">
+        MIT Academy of Engineering • Alandi
+      </p>
+
+      <h1 class="font-serif text-4xl font-bold tracking-wide gold-gradient-text sm:text-6xl lg:text-7xl">
+        MIT AOE Event Hub
+      </h1>
+
+      <p class="mt-5 max-w-xl text-sm leading-relaxed text-zinc-200/90 sm:text-lg">
+        Every workshop, club audition, and fest at MIT AOE — all in one royal hub.
+      </p>
+
+      <button
+        type="button"
+        id="explore-events-btn"
+        class="btn-gold mt-9 inline-flex items-center gap-2.5 rounded-full px-8 py-4 text-sm font-bold tracking-wide sm:text-base"
+      >
+        <span>Explore Events</span>
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+        </svg>
+      </button>
+
+      <p class="mt-6 text-[11px] uppercase tracking-[0.22em] text-zinc-400">
+        Double-click anywhere for a golden dandelion wish ✨
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- PAGE 2: EVENTS & CALENDAR HUB                                -->
+  <!-- ============================================================ -->
+  <div id="page-hub" class="spa-page page-hidden">
+  <!-- Sticky Glassmorphism Top Navigation Bar -->
+  <header class="sticky top-0 z-30 border-b border-gold/20 bg-obsidian/75 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <!-- Hub Logo & Back to Home Button -->
+      <div class="flex items-center gap-2.5 sm:gap-3.5">
+        <button
+          type="button"
+          id="back-home-btn"
+          class="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-charcoal/80 px-3 py-1.5 text-xs font-semibold text-gold-light transition hover:border-gold hover:bg-gold/15"
+        >
+          <span>← Home</span>
+        </button>
+
+        <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl border border-gold/40 bg-gold/10 shadow-[0_0_18px_-4px_rgba(212,175,55,0.45)]">
+            <svg class="h-5 w-5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.8 8.6L22 9.2L16.5 13.9L18.2 21L12 17.2L5.8 21L7.5 13.9L2 9.2L9.2 8.6L12 2Z"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="font-serif text-base font-bold tracking-wide gold-gradient-text sm:text-lg">MIT AOE Event Hub</span>
+            <span class="hidden text-[10px] uppercase tracking-[0.22em] text-zinc-400 sm:block">Alandi Campus • Pune</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Right Controls: Live Events Pill & Golden Crown Button -->
+      <div class="flex items-center gap-2.5 sm:gap-3.5">
+        <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 sm:px-3.5">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 pulse-dot"></span>
+          <span id="live-events-count">10 Live Events</span>
+        </div>
+
+        <a
+          href="#calendar-section"
+          class="hidden rounded-full border border-gold/25 bg-charcoal/80 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-gold/60 hover:text-gold-light md:inline-flex"
+        >
+          Calendar
+        </a>
+
+        <!-- Dedicated Golden Crown Button (triggers Royal Brand Reveal) -->
+        <button
+          id="crown-reveal-btn"
+          type="button"
+          title="Royal Brand Reveal"
+          aria-label="Open Royal Brand Reveal"
+          class="group relative flex h-10 w-10 items-center justify-center rounded-full border border-gold/55 bg-gradient-to-br from-gold/25 via-gold/10 to-transparent text-gold shadow-[0_0_20px_-4px_rgba(212,175,55,0.55)] transition hover:scale-105 hover:border-gold-light hover:shadow-[0_0_26px_-2px_rgba(212,175,55,0.8)] focus:outline-none focus:ring-2 focus:ring-gold/60"
+        >
+          <svg class="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2.5 18.5h19v2h-19v-2zm0-11l4.8 4.2L12 5.2l4.7 6.5L21.5 7.5l-1.8 9H4.3l-1.8-9z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-5 sm:px-6 sm:pt-7 lg:px-8">
+    <!-- FEATURED EVENT HERO CARD (Opens directly below the header, NO heading above) -->
+    <section aria-label="Featured Event" class="mb-8 sm:mb-10">
+      <div
+        id="featured-hero"
+        class="relative overflow-hidden rounded-3xl border border-gold/35 bg-charcoal/90 p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.95)] sm:p-8 lg:p-10"
+      >
+        <!-- Featured Event Background Image & Luxury Overlay -->
+        <img
+          src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=80"
+          alt="Chaotic Events festival stage lights"
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 transition-transform duration-700"
+          loading="lazy"
+          onerror="this.style.display='none'"
+        />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0A0A0C]/95 via-[#0A0A0C]/75 to-[#1A1408]/60"></div>
+        <!-- Ambient Luxury Glow -->
+        <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-wine/25 blur-3xl"></div>
+        <div
+          class="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style="background-image: radial-gradient(circle at 1px 1px, #D4AF37 1px, transparent 0); background-size: 26px 26px;"
+        ></div>
+
+        <div class="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div class="max-w-2xl">
+            <div class="mb-3 flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F3D982] via-gold to-[#B58E22] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-obsidian shadow-[0_0_18px_-4px_rgba(212,175,55,0.65)]">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.2L21 9l-5 4.3 1.5 6.7L12 16.5 6.5 20 8 13.3 3 9l6.4-.8L12 2z"/></svg>
+                Featured Event
+              </span>
+              <span class="rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-xs font-medium text-gold-light">
+                MIT AOE Student Council
+              </span>
+            </div>
+
+            <h1 class="font-serif text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+              <span class="gold-gradient-text">Chaotic Events</span>
+            </h1>
+
+            <p class="mt-3 text-sm leading-relaxed text-zinc-300 sm:text-base">
+              Unleash the madness — live DJ nights, flash mobs, mystery challenges, and campus-wide energy under the stars.
+            </p>
+
+            <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm text-zinc-200">
+              <span class="inline-flex items-center gap-2">
+                <svg class="h-4 w-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                </svg>
+                Dec 24, 2026 • 5:30 PM – 10:30 PM
+              </span>
+              <span class="inline-flex items-center gap-2">
+                <svg class="h-4 w-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+                </svg>
+                MIT AOE Main Lawn
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center lg:flex-col lg:items-end">
+            <div class="rounded-2xl border border-gold/25 bg-black/45 px-4 py-3 text-left lg:text-right">
+              <div class="text-[11px] uppercase tracking-[0.18em] text-zinc-400">Live Attendance</div>
+              <div id="featured-counters" class="mt-1 flex items-center gap-4 text-sm font-semibold">
+                <span class="text-gold-light">318 Interested</span>
+                <span class="text-emerald-400">194 Registered</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="featured-cta-btn"
+              class="btn-gold inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold tracking-wide"
+            >
+              <span>View Details / Register</span>
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCH BAR, CLUB TABS & SUB-TABS -->
+    <section aria-label="Search and Filters" class="mb-7 space-y-4">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <!-- Main Pill-Style Club Tabs -->
+        <div
+          id="main-club-tabs"
+          class="flex flex-wrap items-center gap-2"
+          role="tablist"
+          aria-label="Filter by MIT AOE Club"
+        >
+          <button type="button" data-club="All" class="club-tab active rounded-full border border-gold/25 bg-charcoal/80 px-4 py-2 text-xs font-semibold text-zinc-200 sm:text-sm">
+            All
+          </button>
+          <button type="button" data-club="GDG" class="club-tab inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-charcoal/80 px-4 py-2 font-mono text-xs font-semibold text-emerald-300 sm:text-sm">
+            <span>&lt;/&gt;</span> GDG
+          </button>
+          <button type="button" data-club="Cypher" class="club-tab inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-charcoal/80 px-4 py-2 font-mono text-xs font-semibold text-blue-300 sm:text-sm">
+            <span>0x</span> Cypher
+          </button>
+          <button type="button" data-club="MIT Art Circle" class="club-tab rounded-full border border-wine/60 bg-charcoal/80 px-4 py-2 text-xs font-semibold text-rose-200 sm:text-sm">
+            MIT Art Circle
+          </button>
+          <button type="button" data-club="Sports" class="club-tab rounded-full border border-amber-500/35 bg-charcoal/80 px-4 py-2 text-xs font-semibold text-amber-300 sm:text-sm">
+            Sports
+          </button>
+        </div>
+
+        <!-- Sleek Live Search Bar -->
+        <div class="relative w-full lg:w-80">
+          <svg
+            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gold/75"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search event, club, or venue..."
+            class="w-full rounded-full border border-gold/25 bg-charcoal/90 py-2.5 pl-10 pr-4 text-sm text-white placeholder-zinc-500 outline-none backdrop-blur-md transition focus:border-gold focus:ring-2 focus:ring-gold/25"
+          />
+        </div>
+      </div>
+
+      <!-- Technical Status Banner (Shown when GDG or Cypher is active) -->
+      <div id="tech-banner" class="hidden rounded-2xl border px-4 py-2.5 font-mono text-xs sm:flex sm:items-center sm:justify-between">
+        <div id="tech-banner-text" class="flex items-center gap-2"></div>
+        <div id="tech-banner-badge" class="mt-1 sm:mt-0"></div>
+      </div>
+
+      <!-- Sub-Tabs Container (For MIT Art Circle & Sports) -->
+      <div
+        id="subtabs-container"
+        class="hidden flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/20 bg-charcoal/75 px-4 py-3 backdrop-blur-md"
+      >
+        <div id="subtabs-list" class="flex flex-wrap items-center gap-2"></div>
+        <button
+          type="button"
+          id="audition-btn"
+          class="btn-gold inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold sm:text-sm"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span>Register for Audition</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- EVENT GRID -->
+    <section aria-label="Upcoming Campus Events" class="mb-14">
+      <div id="events-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Friendly Empty State -->
+      <div
+        id="empty-state"
+        class="hidden rounded-3xl border border-gold/25 bg-charcoal/80 px-6 py-14 text-center backdrop-blur-md"
+      >
+        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-gold/30 bg-gold/10 text-gold">
+          <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+          </svg>
+        </div>
+        <h3 class="font-serif text-xl font-semibold text-white">No Events Found</h3>
+        <p class="mx-auto mt-2 max-w-md text-sm text-zinc-400">
+          No campus events match that search—try another topic or clear your filters.
+        </p>
+        <button
+          type="button"
+          id="reset-filters-btn"
+          class="btn-gold mt-5 inline-flex items-center rounded-full px-5 py-2.5 text-sm font-bold"
+        >
+          Reset Filters
+        </button>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CAMPUS EVENT CALENDAR (No External API) -->
+    <section id="calendar-section" aria-label="Interactive Campus Event Calendar" class="scroll-mt-24">
+      <div class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">Campus Schedule</span>
+          <h2 class="font-serif text-2xl font-bold text-white sm:text-3xl">Event Calendar</h2>
+        </div>
+        <p class="text-xs text-zinc-400 sm:text-sm">
+          Click any highlighted date to explore scheduled MIT AOE events.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <!-- Monthly Grid -->
+        <div class="luxury-card rounded-3xl p-5 sm:p-6 lg:col-span-8">
+          <div class="mb-4 flex items-center justify-between">
+            <button
+              type="button"
+              id="cal-prev-btn"
+              class="flex h-9 w-9 items-center justify-center rounded-full border border-gold/25 bg-black/40 text-gold transition hover:border-gold hover:bg-gold/10"
+              aria-label="Previous Month"
+            >
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+
+            <h3 id="cal-month-label" class="font-serif text-lg font-bold text-gold-light sm:text-xl">
+              December 2026
+            </h3>
+
+            <button
+              type="button"
+              id="cal-next-btn"
+              class="flex h-9 w-9 items-center justify-center rounded-full border border-gold/25 bg-black/40 text-gold transition hover:border-gold hover:bg-gold/10"
+              aria-label="Next Month"
+            >
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <div class="mb-2 grid grid-cols-7 text-center text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+
+          <div id="cal-days-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Legend -->
+          <div class="mt-5 flex flex-wrap items-center gap-4 border-t border-white/10 pt-4 text-[11px] text-zinc-400">
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-gold"></span> Featured</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-400"></span> GDG</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-blue-500"></span> Cypher</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-500"></span> Art Circle</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500"></span> Sports</span>
+          </div>
+        </div>
+
+        <!-- Selected Date Events Panel -->
+        <div class="luxury-card flex flex-col rounded-3xl p-5 sm:p-6 lg:col-span-4">
+          <div class="mb-3 flex items-center justify-between border-b border-gold/15 pb-3">
+            <div>
+              <div class="text-[11px] uppercase tracking-[0.18em] text-zinc-400">Selected Date</div>
+              <h4 id="cal-selected-date-label" class="font-serif text-lg font-bold text-white">Dec 24, 2026</h4>
+            </div>
+            <span id="cal-selected-count" class="rounded-full border border-gold/30 bg-gold/10 px-2.5 py-0.5 text-xs font-semibold text-gold-light">
+              1 Event
+            </span>
+          </div>
+
+          <div id="cal-day-events" class="flex-1 space-y-3 overflow-y-auto">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Luxury Footer -->
+  <footer class="relative z-10 border-t border-gold/15 bg-black/40 py-6 text-center text-xs text-zinc-500">
+    <p>
+      <span class="font-serif text-gold-light">MIT AOE Event Hub</span> • Built for the Best UI Track • Double-click anywhere for a golden dandelion wish ✨
+    </p>
+  </footer>
+  </div><!-- end #page-hub -->
+
+  <!-- EVENT DETAILS POP-UP MODAL -->
+  <div
+    id="event-modal"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="modal-panel relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-gold/35 bg-charcoal/95 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.95)]">
+      <!-- Top Visual Banner -->
+      <div id="modal-banner" class="relative h-28 overflow-hidden border-b border-white/10 p-5 sm:h-32">
+        <button
+          type="button"
+          id="modal-close-btn"
+          aria-label="Close modal"
+          class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/55 text-zinc-200 transition hover:border-gold hover:text-gold"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+        <div id="modal-badges" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <div class="p-5 sm:p-7">
+        <h3 id="modal-title" class="font-serif text-2xl font-bold text-white sm:text-3xl"></h3>
+        <p id="modal-club" class="mt-1 text-sm font-medium text-gold-light"></p>
+
+        <p id="modal-description" class="mt-4 text-sm leading-relaxed text-zinc-300"></p>
+
+        <div class="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-black/40 p-4 text-sm sm:grid-cols-2">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-zinc-500">Date & Time</div>
+            <div id="modal-datetime" class="mt-1 font-medium text-zinc-100"></div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-zinc-500">Venue</div>
+            <div id="modal-venue" class="mt-1 font-medium text-zinc-100"></div>
+          </div>
+        </div>
+
+        <!-- Live Counters -->
+        <div class="mt-5 flex items-center justify-between rounded-2xl border border-gold/20 bg-gold/5 px-4 py-3 text-sm">
+          <span class="text-zinc-300">Live Campus Pulse</span>
+          <div class="flex items-center gap-4 font-semibold">
+            <span id="modal-interested-count" class="text-gold-light">0 Interested</span>
+            <span id="modal-registered-count" class="text-emerald-400">0 Registered</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            id="modal-interested-btn"
+            class="flex-1 rounded-full border border-gold/45 bg-transparent px-5 py-3 text-sm font-semibold text-gold-light transition hover:bg-gold/15"
+          >
+            ☆ Interested
+          </button>
+          <button
+            type="button"
+            id="modal-register-btn"
+            class="btn-gold flex-1 rounded-full px-5 py-3 text-sm font-bold"
+          >
+            Register Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN MAGICAL CLUB SUB-TAB TRANSITION OVERLAY -->
+  <div
+    id="magic-overlay"
+    class="fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-hidden bg-obsidian/92 backdrop-blur-md"
+    aria-hidden="true"
+  >
+    <div id="magic-overlay-stage" class="relative flex h-full w-full flex-col items-center justify-center"></div>
+  </div>
+
+  <!-- ROYAL BRAND REVEAL OVERLAY (Triggered by Golden Crown Button) -->
+  <div
+    id="royal-reveal"
+    class="fixed inset-0 z-[70] flex flex-col items-center justify-center overflow-hidden bg-[#060608] px-6 text-center"
+    aria-hidden="true"
+  >
+    <div class="royal-rays pointer-events-none absolute -inset-1/2 opacity-80"></div>
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.16),transparent_58%)]"></div>
+
+    <div class="relative z-10 flex flex-col items-center">
+      <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-gold/60 bg-gold/15 text-gold shadow-[0_0_40px_rgba(212,175,55,0.5)]">
+        <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2.5 18.5h19v2h-19v-2zm0-11l4.8 4.2L12 5.2l4.7 6.5L21.5 7.5l-1.8 9H4.3l-1.8-9z"/>
+        </svg>
+      </div>
+      <p class="mb-3 text-xs font-semibold uppercase tracking-[0.38em] text-gold/80">
+        MIT Academy of Engineering
+      </p>
+      <h2 class="font-serif text-4xl font-bold tracking-wide gold-gradient-text sm:text-6xl lg:text-7xl">
+        MIT AOE Event Hub
+      </h2>
+      <p class="mt-4 max-w-md text-sm text-zinc-400 sm:text-base">
+        One royal sanctuary for every workshop, cultural night, hack jam, and championship match on campus.
+      </p>
+      <button
+        type="button"
+        id="royal-continue-btn"
+        class="btn-gold mt-8 rounded-full px-8 py-3.5 text-sm font-bold tracking-wide"
+      >
+        Continue to Hub
+      </button>
+    </div>
+  </div>
+
+  <!-- ANIMATED TOAST NOTIFICATION -->
+  <div
+    id="toast-container"
+    class="fixed bottom-5 right-5 z-[80] flex max-w-sm flex-col gap-2 pointer-events-none"
+    aria-live="polite"
+  ></div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. SAMPLE DATA — 10 MIT AOE CAMPUS EVENTS (December 2026)
+      // ============================================================
+      const EVENTS = [
+        {
+          id: 'chaotic-events',
+          title: 'Chaotic Events',
+          club: 'MIT AOE Student Council',
+          category: 'Featured',
+          subCategory: 'Flagship',
+          date: '2026-12-24',
+          dateLabel: 'Dec 24, 2026',
+          time: '5:30 PM – 10:30 PM',
+          venue: 'MIT AOE Main Lawn',
+          description:
+            'Unleash the madness — live DJ nights, flash mobs, mystery challenges, food stalls, and electrifying campus-wide energy under the winter stars at MIT AOE Main Lawn.',
+          baseInterested: 318,
+          baseRegistered: 194,
+          featured: true,
+          accent: 'gold',
+          badgeText: 'FLAGSHIP',
+          image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80',
+        },
+        {
+          id: 'gdg-gemini-jam',
+          title: 'Cloud & AI DevJam',
+          club: 'GDG',
+          category: 'GDG',
+          subCategory: 'AI & Cloud',
+          date: '2026-12-19',
+          dateLabel: 'Dec 19, 2026',
+          time: '10:00 AM – 2:00 PM',
+          venue: 'Lab 302',
+          description:
+            'Hands-on developer sprint exploring multimodal Gemini apps, Google Cloud deployment, and live prompt engineering. Bring your laptop and ship a working prototype in 4 hours.',
+          baseInterested: 164,
+          baseRegistered: 98,
+          accent: 'emerald',
+          badgeText: '</> [LIVE_BUILD]',
+          image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=80',
+        },
+        {
+          id: 'gdg-web-wizards',
+          title: 'Web Wizards Workshop',
+          club: 'GDG',
+          category: 'GDG',
+          subCategory: 'Web Dev',
+          date: '2026-12-25',
+          dateLabel: 'Dec 25, 2026',
+          time: '2:00 PM – 5:30 PM',
+          venue: 'Innovation Lab 204',
+          description:
+            'Master modern CSS animations, responsive glassmorphism UI, and high-performance frontend engineering with GDG web leads.',
+          baseInterested: 118,
+          baseRegistered: 72,
+          accent: 'emerald',
+          badgeText: '</> [UI_LAB]',
+          image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=80',
+        },
+        {
+          id: 'cypher-zero-day',
+          title: 'Midnight CTF Arena',
+          club: 'Cypher',
+          category: 'Cypher',
+          subCategory: 'Cybersecurity',
+          date: '2026-12-21',
+          dateLabel: 'Dec 21, 2026',
+          time: '1:30 PM – 6:30 PM',
+          venue: 'Cyber Arena Hall',
+          description:
+            'High-stakes Capture The Flag tournament featuring web exploitation, cryptography, forensics, and binary puzzles crafted by MIT AOE Cypher leads.',
+          baseInterested: 142,
+          baseRegistered: 87,
+          accent: 'blue',
+          badgeText: '0xSEC // CTF',
+          image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1000&q=80',
+        },
+        {
+          id: 'cypher-zero-trust',
+          title: 'Zero-Trust Cyber Lab',
+          club: 'Cypher',
+          category: 'Cypher',
+          subCategory: 'Network Security',
+          date: '2026-12-30',
+          dateLabel: 'Dec 30, 2026',
+          time: '11:00 AM – 3:00 PM',
+          venue: 'Auditorium Annex',
+          description:
+            'Interactive red-team vs. blue-team simulation exploring modern zero-trust architecture, packet inspection, and threat mitigation.',
+          baseInterested: 109,
+          baseRegistered: 61,
+          accent: 'blue',
+          badgeText: '0xSEC // LAB',
+          image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1000&q=80',
+        },
+        {
+          id: 'art-nritya',
+          title: 'Nritya Royal Showcase',
+          club: 'MIT Art Circle',
+          category: 'MIT Art Circle',
+          subCategory: 'Dance',
+          date: '2026-12-22',
+          dateLabel: 'Dec 22, 2026',
+          time: '6:00 PM – 9:30 PM',
+          venue: 'Open Air Theatre',
+          description:
+            'A breathtaking showcase of classical Kathak, contemporary fusion, and high-energy hip-hop crews performing under golden stage lights.',
+          baseInterested: 215,
+          baseRegistered: 112,
+          accent: 'wine',
+          badgeText: 'DANCE',
+          image: 'https://images.unsplash.com/photo-1508700929628-666bc8bd84ea?auto=format&fit=crop&w=1000&q=80',
+        },
+        {
+          id: 'art-monologues',
+          title: 'Spotlight Stage Drama',
+          club: 'MIT Art Circle',
+          category: 'MIT Art Circle',
+          subCategory: 'Acting',
+          date: '2026-12-23',
+          dateLabel: 'Dec 23, 2026',
+          time: '4:00 PM – 6:30 PM',
+          venue: 'Seminar Hall B',
+          description:
+            'Intimate theatre evening featuring gripping solo acts, improv face-offs, and dramatic stage direction by MIT Art Circle performers.',
+          baseInterested: 128,
+          baseRegistered: 64,
+          accent: 'wine',
+          badgeText: 'ACTING',
+          image: 'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=1000&q=80',
+        },
+        {
+          id: 'art-raag',
+          title: 'Golden Echoes Unplugged',
+          club: 'MIT Art Circle',
+          category: 'MIT Art Circle',
+          subCategory: 'Singing',
+          date: '2026-12-26',
+          dateLabel: 'Dec 26, 2026',
+          time: '5:30 PM – 8:30 PM',
+          venue: 'Amphitheatre',
+          description:
+            'Acoustic melodies, Sufi nights, indie ballads, and classical jugalbandi performed live by MIT AOE vocalists and instrumentalists.',
+          baseInterested: 189,
+          baseRegistered: 105,
+          accent: 'wine',
+          badgeText: 'SINGING',
+          image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1000&q=80',
+        },
+        {
+          id: 'art-canvas',
+          title: 'Palette & Canvas Jam',
+          club: 'MIT Art Circle',
+          category: 'MIT Art Circle',
+          subCategory: 'Other',
+          date: '2026-12-27',
+          dateLabel: 'Dec 27, 2026',
+          time: '11:00 AM – 4:00 PM',
+          venue: 'Fine Arts Studio',
+          description:
+            'Curated student art gallery featuring charcoal portraits, gold-leaf calligraphy, digital illustration, and live painting sessions.',
+          baseInterested: 96,
+          baseRegistered: 49,
+          accent: 'wine',
+          badgeText: 'OTHER ARTS',
+          image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1000&q=80',
+        },
+        {
+          id: 'sports-badminton',
+          title: 'Shuttle Royale Cup',
+          club: 'Sports',
+          category: 'Sports',
+          subCategory: 'Badminton',
+          date: '2026-12-20',
+          dateLabel: 'Dec 20, 2026',
+          time: '8:30 AM – 5:00 PM',
+          venue: 'Indoor Court',
+          description:
+            'Inter-department singles and doubles knockout badminton championship with rapid rallies and gleaming winner trophies.',
+          baseInterested: 134,
+          baseRegistered: 76,
+          accent: 'amber',
+          badgeText: 'BADMINTON',
+          image: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1000&q=80',
+        },
+        {
+          id: 'sports-cricket',
+          title: 'Premier Turf League',
+          club: 'Sports',
+          category: 'Sports',
+          subCategory: 'Cricket',
+          date: '2026-12-28',
+          dateLabel: 'Dec 28, 2026',
+          time: '6:00 PM – 10:30 PM',
+          venue: 'MIT AOE Cricket Ground',
+          description:
+            'Fast-paced 10-over night cricket tournament under stadium floodlights featuring explosive batting and roaring crowd support.',
+          baseInterested: 248,
+          baseRegistered: 141,
+          accent: 'amber',
+          badgeText: 'CRICKET',
+          image: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=1000&q=80',
+        },
+        {
+          id: 'sports-indoor',
+          title: 'Inter-Dept Chess Blitz',
+          club: 'Sports',
+          category: 'Sports',
+          subCategory: 'Other',
+          date: '2026-12-29',
+          dateLabel: 'Dec 29, 2026',
+          time: '7:00 PM – 11:00 PM',
+          venue: 'Recreation Hub',
+          description:
+            'Blitz chess battles and rapid-fire table tennis ladders for strategists and spin-masters across every branch.',
+          baseInterested: 112,
+          baseRegistered: 58,
+          accent: 'amber',
+          badgeText: 'OTHER SPORTS',
+          image: 'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=1000&q=80',
+        },
+      ];
+
+      // ============================================================
+      // 2. STATE & LOCALSTORAGE PERSISTENCE
+      // ============================================================
+      const STORAGE_KEY = 'mit_aoe_event_hub_state_v1';
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { interested: {}, registered: {}, auditions: [] };
+          const parsed = JSON.parse(raw);
+          return {
+            interested: parsed.interested || {},
+            registered: parsed.registered || {},
+            auditions: parsed.auditions || [],
+          };
+        } catch {
+          return { interested: {}, registered: {}, auditions: [] };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+
+      const userState = loadState();
+      let activeClub = 'All';
+      let activeSubTab = 'All';
+      let searchQuery = '';
+      let activeModalEventId = null;
+
+      // Calendar State (December 2026)
+      let calYear = 2026;
+      let calMonth = 11; // 0-indexed (11 = December)
+      let selectedDateStr = '2026-12-24';
+
+      const getCounts = (ev) => ({
+        interested: ev.baseInterested + (userState.interested[ev.id] ? 1 : 0),
+        registered: ev.baseRegistered + (userState.registered[ev.id] ? 1 : 0),
+      });
+
+      // ============================================================
+      // 3. TOAST NOTIFICATIONS
+      // ============================================================
+      function showToast(message, tone = 'gold') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const toneClasses = {
+          gold: 'border-gold/50 bg-charcoal/95 text-gold-light shadow-[0_12px_30px_-8px_rgba(212,175,55,0.45)]',
+          emerald: 'border-emerald-500/50 bg-charcoal/95 text-emerald-300 shadow-[0_12px_30px_-8px_rgba(16,185,129,0.45)]',
+        };
+        toast.className = `pointer-events-auto flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-sm font-medium backdrop-blur-xl transition-all duration-300 translate-y-4 opacity-0 ${toneClasses[tone] || toneClasses.gold}`;
+        toast.innerHTML = `<span class="text-base">✨</span><span>${message}</span>`;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-4', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('translate-y-4', 'opacity-0');
+          setTimeout(() => toast.remove(), 320);
+        }, 3400);
+      }
+
+      // ============================================================
+      // 4. MAGICAL CLUB SUB-TAB TRANSITION OVERLAYS (~3.5s)
+      // ============================================================
+      let magicTimeout = null;
+      let magicDoneCallback = null;
+
+      function finishMagicOverlay() {
+        clearTimeout(magicTimeout);
+        const overlay = document.getElementById('magic-overlay');
+        overlay.classList.remove('show');
+        const cb = magicDoneCallback;
+        magicDoneCallback = null;
+        if (typeof cb === 'function') {
+          cb();
+        }
+      }
+
+      function triggerMagicOverlay(type, onComplete) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          if (typeof onComplete === 'function') onComplete();
+          return;
+        }
+
+        const overlay = document.getElementById('magic-overlay');
+        const stage = document.getElementById('magic-overlay-stage');
+        clearTimeout(magicTimeout);
+        magicDoneCallback = onComplete || null;
+
+        const configs = {
+          Dance: {
+            label: 'MIT Art Circle • Dance',
+            subtitle: 'Grace in motion under golden stardust',
+            html: `
+              <div class="animate-dancer-glide flex flex-col items-center">
+                <svg class="h-56 w-56 text-gold drop-shadow-[0_0_28px_rgba(212,175,55,0.85)]" viewBox="0 0 200 200" fill="currentColor">
+                  <circle cx="105" cy="36" r="11"/>
+                  <path d="M104 49c-14 2-24 12-38 22-7 5-16 8-22 14 14 1 28-4 40-12 6-4 11-7 16-8l-8 38c-16 12-34 26-44 46 20-12 38-20 56-24 8 18 14 36 22 50 4-18 2-38-4-58l28-14c10-5 22-8 30-16-14 0-28 2-40 6l-18 6-6-32c10-4 22-10 34-18-16 2-28 6-42 6z"/>
+                </svg>
+                <div class="mt-3 h-1 w-48 rounded-full bg-gradient-to-r from-transparent via-gold to-transparent blur-[1px]"></div>
+              </div>`,
+          },
+          Acting: {
+            label: 'MIT Art Circle • Acting',
+            subtitle: 'Lights. Camera. Spotlight!',
+            html: `
+              <div class="pointer-events-none absolute -top-20 h-[130%] w-64 bg-gradient-to-b from-gold/30 via-gold/10 to-transparent blur-xl animate-spotlight"></div>
+              <svg class="relative h-44 w-44 text-gold drop-shadow-[0_0_30px_rgba(212,175,55,0.75)]" viewBox="0 0 160 160" fill="none">
+                <g class="animate-clap-top">
+                  <rect x="18" y="34" width="124" height="22" rx="4" fill="#1A1815" stroke="#D4AF37" stroke-width="3"/>
+                  <path d="M36 34l-10 22M64 34l-10 22M92 34l-10 22M120 34l-10 22" stroke="#D4AF37" stroke-width="5"/>
+                </g>
+                <rect x="18" y="56" width="124" height="74" rx="6" fill="#121216" stroke="#D4AF37" stroke-width="3"/>
+                <path d="M40 82h80M40 100h54" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/>
+              </svg>`,
+          },
+          Singing: {
+            label: 'MIT Art Circle • Singing',
+            subtitle: 'Golden harmonies filling the amphitheatre',
+            html: `
+              <div class="relative flex items-center justify-center">
+                <div class="absolute h-36 w-36 rounded-full border-2 border-gold/70 animate-wave-1"></div>
+                <div class="absolute h-36 w-36 rounded-full border-2 border-gold/60 animate-wave-2"></div>
+                <div class="absolute h-36 w-36 rounded-full border-2 border-gold/50 animate-wave-3"></div>
+                <svg class="relative h-40 w-40 text-gold drop-shadow-[0_0_28px_rgba(212,175,55,0.85)]" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+                  <rect x="42" y="16" width="36" height="54" rx="18" fill="rgba(212,175,55,0.18)"/>
+                  <path d="M42 32h36M42 44h36M42 56h36" stroke-opacity="0.6" stroke-width="2.5"/>
+                  <path d="M28 52c0 18 14 32 32 32s32-14 32-32M60 84v20M44 104h32"/>
+                </svg>
+              </div>`,
+          },
+          Badminton: {
+            label: 'Sports • Badminton',
+            subtitle: 'Swift rallies & golden shuttle arcs',
+            html: `
+              <div class="animate-shuttle flex items-center gap-2">
+                <div class="h-1.5 w-28 rounded-full bg-gradient-to-r from-transparent via-amber-400 to-gold blur-[1px]"></div>
+                <svg class="h-24 w-24 text-gold drop-shadow-[0_0_24px_rgba(245,158,11,0.9)]" viewBox="0 0 100 100" fill="none">
+                  <path d="M22 68L58 18M22 68L82 42M22 68L68 28M22 68L76 35" stroke="#F5DC89" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="20" cy="70" r="10" fill="#D4AF37"/>
+                  <path d="M58 18L82 42" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>`,
+          },
+          Cricket: {
+            label: 'Sports • Cricket',
+            subtitle: 'Floodlights on. Match point!',
+            html: `
+              <div class="relative flex items-center justify-center">
+                <svg class="h-44 w-44 text-amber-400 drop-shadow-[0_0_24px_rgba(217,119,6,0.8)] animate-bat" viewBox="0 0 120 120" fill="none">
+                  <rect x="34" y="10" width="12" height="32" rx="4" fill="#FDE68A"/>
+                  <rect x="28" y="40" width="24" height="66" rx="5" fill="#D97706" stroke="#F5DC89" stroke-width="2.5"/>
+                </svg>
+                <div class="animate-ball absolute h-8 w-8 rounded-full bg-gradient-to-br from-gold-light via-amber-400 to-gold shadow-[0_0_28px_rgba(245,158,11,1)]"></div>
+              </div>`,
+          },
+        };
+
+        const cfg = configs[type];
+        if (!cfg) {
+          if (typeof onComplete === 'function') onComplete();
+          return;
+        }
+
+        stage.innerHTML = `
+          ${cfg.html}
+          <div class="pointer-events-none absolute bottom-16 text-center">
+            <div class="font-serif text-2xl font-bold tracking-wide gold-gradient-text sm:text-3xl">${cfg.label}</div>
+            <p class="mt-1 text-sm text-zinc-300">${cfg.subtitle}</p>
+          </div>
+          <button
+            type="button"
+            id="magic-skip-btn"
+            class="absolute right-6 top-6 rounded-full border border-gold/40 bg-charcoal/80 px-4 py-1.5 text-xs font-semibold text-gold-light backdrop-blur-md transition hover:border-gold hover:bg-gold/15"
+          >
+            Skip →
+          </button>
+        `;
+
+        const skipBtn = document.getElementById('magic-skip-btn');
+        if (skipBtn) {
+          skipBtn.addEventListener('click', finishMagicOverlay);
+        }
+
+        overlay.classList.add('show');
+        magicTimeout = setTimeout(finishMagicOverlay, 3500);
+      }
+
+      // ============================================================
+      // 5. RENDERING HELPERS
+      // ============================================================
+      function updateFeaturedBanner() {
+        const featured = EVENTS[0];
+        const counts = getCounts(featured);
+        document.getElementById('featured-counters').innerHTML = `
+          <span class="text-gold-light">${counts.interested} Interested</span>
+          <span class="text-emerald-400">${counts.registered} Registered</span>
+        `;
+      }
+
+      function applyClubThemeMode() {
+        document.body.classList.remove('tech-mode-gdg', 'tech-mode-cypher');
+        const techBanner = document.getElementById('tech-banner');
+        const techText = document.getElementById('tech-banner-text');
+        const techBadge = document.getElementById('tech-banner-badge');
+
+        if (activeClub === 'GDG') {
+          document.body.classList.add('tech-mode-gdg');
+          techBanner.className = 'flex flex-col rounded-2xl border border-emerald-500/35 bg-emerald-950/35 px-4 py-2.5 font-mono text-xs text-emerald-300 sm:flex-row sm:items-center sm:justify-between';
+          techText.innerHTML = `<span class="text-emerald-400">&lt;/&gt;</span> <span>GDG_MODE://ACTIVE — Google Developer Club technical view enabled</span>`;
+          techBadge.innerHTML = `<span class="rounded border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px]">[LIVE_BUILD]</span>`;
+        } else if (activeClub === 'Cypher') {
+          document.body.classList.add('tech-mode-cypher');
+          techBanner.className = 'flex flex-col rounded-2xl border border-blue-500/40 bg-blue-950/35 px-4 py-2.5 font-mono text-xs text-blue-300 sm:flex-row sm:items-center sm:justify-between';
+          techText.innerHTML = `<span class="text-blue-400">0xSEC</span> <span>CYPHER_SHIELD://ON — Cybersecurity & CTF operations mode</span>`;
+          techBadge.innerHTML = `<span class="rounded border border-blue-500/45 bg-blue-500/15 px-2 py-0.5 text-[10px]">[ENCRYPTED]</span>`;
+        } else {
+          techBanner.className = 'hidden';
+        }
+      }
+
+      function renderSubTabs() {
+        const container = document.getElementById('subtabs-container');
+        const list = document.getElementById('subtabs-list');
+
+        const map = {
+          'MIT Art Circle': ['All', 'Dance', 'Acting', 'Singing', 'Other'],
+          'Sports': ['All', 'Badminton', 'Cricket', 'Other'],
+        };
+
+        const subs = map[activeClub];
+        if (!subs) {
+          container.classList.add('hidden');
+          container.classList.remove('flex');
+          return;
+        }
+
+        container.classList.remove('hidden');
+        container.classList.add('flex');
+
+        list.innerHTML = subs
+          .map((sub) => {
+            const label = sub === 'All' ? (activeClub === 'Sports' ? 'All Sports' : 'All Cultural') : sub;
+            const isActive = activeSubTab === sub;
+            return `
+              <button
+                type="button"
+                data-subtab="${sub}"
+                class="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                  isActive
+                    ? 'border-gold bg-gold/20 text-gold-light shadow-[0_0_14px_-4px_rgba(212,175,55,0.6)]'
+                    : 'border-white/15 bg-black/35 text-zinc-300 hover:border-gold/50 hover:text-white'
+                }"
+              >
+                ${label}
+              </button>
+            `;
+          })
+          .join('');
+
+        list.querySelectorAll('[data-subtab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeSubTab = btn.dataset.subtab;
+            renderSubTabs();
+            renderEventsGrid();
+          });
+        });
+      }
+
+      function getFilteredEvents() {
+        const q = searchQuery.trim().toLowerCase();
+        return EVENTS.filter((ev) => {
+          const matchClub =
+            activeClub === 'All' || ev.category === activeClub || ev.club === activeClub;
+          const matchSub =
+            !['MIT Art Circle', 'Sports'].includes(activeClub) ||
+            activeSubTab === 'All' ||
+            ev.subCategory === activeSubTab;
+          const matchSearch =
+            !q ||
+            ev.title.toLowerCase().includes(q) ||
+            ev.club.toLowerCase().includes(q) ||
+            ev.venue.toLowerCase().includes(q) ||
+            ev.subCategory.toLowerCase().includes(q);
+          return matchClub && matchSub && matchSearch;
+        });
+      }
+
+      function getCardStyle(ev) {
+        if (ev.accent === 'emerald') {
+          return {
+            cardExtra:
+              'tech-card-gdg bg-gradient-to-br from-[#06281E]/95 via-[#0A1E1A]/95 to-[#0B1211]/98 border-emerald-500/40 hover:border-emerald-400/80 hover:shadow-[0_20px_44px_-16px_rgba(0,0,0,0.92),0_0_28px_-4px_rgba(16,185,129,0.45),0_0_14px_-6px_rgba(212,175,55,0.35)]',
+            overlayTint: 'bg-gradient-to-br from-[#06281E]/80 via-[#0A1E1A]/70 to-[#0B1211]/88',
+            headerBg: 'bg-gradient-to-br from-emerald-900/50 via-teal-950/50 to-charcoal pattern-grid',
+            pill: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-mono',
+            accentText: 'text-emerald-300',
+          };
+        }
+        if (ev.accent === 'blue') {
+          return {
+            cardExtra:
+              'tech-card-cypher bg-gradient-to-br from-[#0B1F4D]/95 via-[#0C1633]/95 to-[#0A0E1B]/98 border-blue-500/45 hover:border-blue-400/85 hover:shadow-[0_20px_44px_-16px_rgba(0,0,0,0.92),0_0_30px_-4px_rgba(37,99,235,0.5),0_0_14px_-6px_rgba(212,175,55,0.35)]',
+            overlayTint: 'bg-gradient-to-br from-[#0B1F4D]/82 via-[#0C1633]/72 to-[#0A0E1B]/90',
+            headerBg: 'bg-gradient-to-br from-blue-900/55 via-indigo-950/50 to-charcoal pattern-cypher',
+            pill: 'border-blue-500/45 bg-blue-500/15 text-blue-300 font-mono',
+            accentText: 'text-blue-300',
+          };
+        }
+        if (ev.accent === 'wine') {
+          return {
+            cardExtra:
+              'bg-gradient-to-br from-[#4A0D1C]/95 via-[#2B0A14]/95 to-[#140A0D]/98 border-[#80182E]/80 hover:border-gold/65 hover:shadow-[0_20px_44px_-16px_rgba(0,0,0,0.92),0_0_28px_-4px_rgba(128,24,46,0.6),0_0_14px_-6px_rgba(212,175,55,0.35)]',
+            overlayTint: 'bg-gradient-to-br from-[#4A0D1C]/82 via-[#2B0A14]/70 to-[#140A0D]/88',
+            headerBg: 'bg-gradient-to-br from-wine/65 via-[#35101A]/80 to-charcoal',
+            pill: 'border-rose-400/35 bg-wine/40 text-rose-100',
+            accentText: 'text-rose-200',
+          };
+        }
+        if (ev.accent === 'amber') {
+          return {
+            cardExtra:
+              'bg-gradient-to-br from-[#4B2706]/95 via-[#2A1708]/95 to-[#140E09]/98 border-amber-600/50 hover:border-amber-400/80 hover:shadow-[0_20px_44px_-16px_rgba(0,0,0,0.92),0_0_28px_-4px_rgba(217,119,6,0.48),0_0_14px_-6px_rgba(212,175,55,0.35)]',
+            overlayTint: 'bg-gradient-to-br from-[#4B2706]/82 via-[#2A1708]/70 to-[#140E09]/88',
+            headerBg: 'bg-gradient-to-br from-amber-700/50 via-orange-950/60 to-charcoal',
+            pill: 'border-amber-500/40 bg-amber-500/15 text-amber-200',
+            accentText: 'text-amber-300',
+          };
+        }
+        return {
+          cardExtra:
+            'bg-gradient-to-br from-[#33270B]/95 via-[#1C160A]/95 to-[#100E0A]/98 border-gold/45 hover:border-gold-light/85 hover:shadow-[0_20px_44px_-16px_rgba(0,0,0,0.92),0_0_28px_-4px_rgba(212,175,55,0.45)]',
+          overlayTint: 'bg-gradient-to-br from-[#33270B]/82 via-[#1C160A]/70 to-[#100E0A]/88',
+          headerBg: 'bg-gradient-to-br from-gold/30 via-[#2a220c]/70 to-charcoal',
+          pill: 'border-gold/45 bg-gold/15 text-gold-light',
+          accentText: 'text-gold-light',
+        };
+      }
+
+      function renderEventsGrid() {
+        const grid = document.getElementById('events-grid');
+        const empty = document.getElementById('empty-state');
+        const filtered = getFilteredEvents();
+
+        document.getElementById('live-events-count').textContent = `${EVENTS.length} Live Events`;
+        const landingCount = document.getElementById('landing-live-count');
+        if (landingCount) landingCount.textContent = `${EVENTS.length} Live Events`;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        grid.innerHTML = filtered
+          .map((ev) => {
+            const st = getCardStyle(ev);
+            return `
+              <article
+                data-event-id="${ev.id}"
+                class="luxury-card ${st.cardExtra} group relative flex min-h-[200px] cursor-pointer items-center justify-center overflow-hidden rounded-3xl px-7 py-10 text-center"
+              >
+                <img
+                  src="${ev.image}"
+                  alt="${ev.title}"
+                  loading="lazy"
+                  onerror="this.style.display='none'"
+                  class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55 transition-transform duration-700 ease-out group-hover:scale-110"
+                />
+                <div class="pointer-events-none absolute inset-0 ${st.overlayTint} transition-opacity duration-500 group-hover:opacity-90"></div>
+                <h3 class="relative z-10 font-serif text-2xl font-bold leading-snug tracking-wide text-[#FFF7E2] drop-shadow-[0_4px_14px_rgba(0,0,0,0.85)] transition-colors duration-300 group-hover:text-gold-light sm:text-[1.65rem]">
+                  ${ev.title}
+                </h3>
+              </article>
+            `;
+          })
+          .join('');
+
+        grid.querySelectorAll('[data-event-id]').forEach((card) => {
+          card.addEventListener('click', () => openEventModal(card.dataset.eventId));
+        });
+      }
+
+      // ============================================================
+      // 6. EVENT DETAILS MODAL
+      // ============================================================
+      const ANIMATED_SUBCATEGORIES = ['Dance', 'Acting', 'Singing', 'Badminton', 'Cricket'];
+
+      function showEventModalNow(ev) {
+        activeModalEventId = ev.id;
+
+        const st = getCardStyle(ev);
+        document.getElementById('modal-banner').className =
+          `relative h-28 overflow-hidden border-b border-white/10 p-5 sm:h-32 ${st.headerBg}`;
+        document.getElementById('modal-badges').innerHTML = `
+          <span class="rounded-full border px-3 py-1 text-xs font-semibold ${st.pill}">${ev.badgeText}</span>
+          <span class="rounded-full border border-white/15 bg-black/45 px-3 py-1 text-xs font-medium text-zinc-200">${ev.subCategory}</span>
+        `;
+        document.getElementById('modal-title').textContent = ev.title;
+        document.getElementById('modal-club').textContent = `Organized by ${ev.club}`;
+        document.getElementById('modal-description').textContent = ev.description;
+        document.getElementById('modal-datetime').textContent = `${ev.dateLabel} • ${ev.time}`;
+        document.getElementById('modal-venue').textContent = ev.venue;
+
+        syncModalButtons();
+        document.getElementById('event-modal').classList.add('open');
+      }
+
+      function openEventModal(eventId) {
+        const ev = EVENTS.find((e) => e.id === eventId);
+        if (!ev) return;
+
+        if (ANIMATED_SUBCATEGORIES.includes(ev.subCategory)) {
+          triggerMagicOverlay(ev.subCategory, () => showEventModalNow(ev));
+        } else {
+          showEventModalNow(ev);
+        }
+      }
+
+      function syncModalButtons() {
+        const ev = EVENTS.find((e) => e.id === activeModalEventId);
+        if (!ev) return;
+        const counts = getCounts(ev);
+        const isInt = !!userState.interested[ev.id];
+        const isReg = !!userState.registered[ev.id];
+
+        document.getElementById('modal-interested-count').textContent = `${counts.interested} Interested`;
+        document.getElementById('modal-registered-count').textContent = `${counts.registered} Registered`;
+
+        const intBtn = document.getElementById('modal-interested-btn');
+        intBtn.textContent = isInt ? '★ Interested' : '☆ Interested';
+        intBtn.className = `flex-1 rounded-full border px-5 py-3 text-sm font-semibold transition ${
+          isInt
+            ? 'border-gold bg-gold/20 text-gold-light'
+            : 'border-gold/45 bg-transparent text-gold-light hover:bg-gold/15'
+        }`;
+
+        const regBtn = document.getElementById('modal-register-btn');
+        regBtn.textContent = isReg ? '✓ Registered' : 'Register Now';
+        regBtn.className = isReg
+          ? 'flex-1 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-5 py-3 text-sm font-bold text-emerald-300 transition hover:bg-emerald-500/30'
+          : 'btn-gold flex-1 rounded-full px-5 py-3 text-sm font-bold';
+      }
+
+      function closeEventModal() {
+        document.getElementById('event-modal').classList.remove('open');
+      }
+
+      document.getElementById('modal-close-btn').addEventListener('click', closeEventModal);
+      document.getElementById('event-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'event-modal') closeEventModal();
+      });
+
+      document.getElementById('modal-interested-btn').addEventListener('click', () => {
+        if (!activeModalEventId) return;
+        const ev = EVENTS.find((e) => e.id === activeModalEventId);
+        userState.interested[ev.id] = !userState.interested[ev.id];
+        saveState();
+        syncModalButtons();
+        renderEventsGrid();
+        updateFeaturedBanner();
+        showToast(
+          userState.interested[ev.id]
+            ? `Saved "${ev.title}" to your interested list.`
+            : `Removed interest for "${ev.title}".`,
+          'gold'
+        );
+      });
+
+      document.getElementById('modal-register-btn').addEventListener('click', () => {
+        if (!activeModalEventId) return;
+        const ev = EVENTS.find((e) => e.id === activeModalEventId);
+        const nowReg = !userState.registered[ev.id];
+        userState.registered[ev.id] = nowReg;
+        saveState();
+        syncModalButtons();
+        renderEventsGrid();
+        updateFeaturedBanner();
+        showToast(
+          nowReg
+            ? `You're registered! See you at ${ev.venue} on ${ev.dateLabel}.`
+            : `Registration canceled for "${ev.title}".`,
+          nowReg ? 'emerald' : 'gold'
+        );
+      });
+
+      // ============================================================
+      // 7. INTERACTIVE CAMPUS EVENT CALENDAR
+      // ============================================================
+      const MONTH_NAMES = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December',
+      ];
+
+      function dotColorForEvent(ev) {
+        if (ev.accent === 'emerald') return 'bg-emerald-400';
+        if (ev.accent === 'blue') return 'bg-blue-500';
+        if (ev.accent === 'wine') return 'bg-rose-500';
+        if (ev.accent === 'amber') return 'bg-amber-500';
+        return 'bg-gold';
+      }
+
+      function renderCalendar() {
+        const label = document.getElementById('cal-month-label');
+        const grid = document.getElementById('cal-days-grid');
+        label.textContent = `${MONTH_NAMES[calMonth]} ${calYear}`;
+
+        const firstDay = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+        let html = '';
+        for (let i = 0; i < firstDay; i++) {
+          html += `<div class="h-12 rounded-xl sm:h-14"></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const mm = String(calMonth + 1).padStart(2, '0');
+          const dd = String(d).padStart(2, '0');
+          const dateStr = `${calYear}-${mm}-${dd}`;
+          const dayEvents = EVENTS.filter((e) => e.date === dateStr);
+          const isSelected = selectedDateStr === dateStr;
+          const hasEvents = dayEvents.length > 0;
+
+          html += `
+            <button
+              type="button"
+              data-date="${dateStr}"
+              class="relative flex h-12 flex-col items-center justify-center rounded-xl border text-xs font-semibold transition sm:h-14 sm:text-sm ${
+                isSelected
+                  ? 'border-gold bg-gold/20 text-gold-light shadow-[0_0_16px_-4px_rgba(212,175,55,0.65)]'
+                  : hasEvents
+                  ? 'border-gold/30 bg-white/[0.04] text-white hover:border-gold/70 hover:bg-gold/10'
+                  : 'border-white/5 bg-black/25 text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+              }"
+            >
+              <span>${d}</span>
+              ${
+                hasEvents
+                  ? `<div class="mt-1 flex items-center gap-1">${dayEvents
+                      .slice(0, 3)
+                      .map((ev) => `<span class="h-1.5 w-1.5 rounded-full ${dotColorForEvent(ev)}"></span>`)
+                      .join('')}</div>`
+                  : ''
+              }
+            </button>
+          `;
+        }
+
+        grid.innerHTML = html;
+        grid.querySelectorAll('[data-date]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedDateStr = btn.dataset.date;
+            renderCalendar();
+            renderSelectedDayPanel();
+          });
+        });
+
+        renderSelectedDayPanel();
+      }
+
+      function renderSelectedDayPanel() {
+        const dateObj = new Date(`${selectedDateStr}T12:00:00`);
+        const formatted = dateObj.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
+        const dayEvents = EVENTS.filter((e) => e.date === selectedDateStr);
+
+        document.getElementById('cal-selected-date-label').textContent = formatted;
+        document.getElementById('cal-selected-count').textContent =
+          `${dayEvents.length} ${dayEvents.length === 1 ? 'Event' : 'Events'}`;
+
+        const panel = document.getElementById('cal-day-events');
+        if (dayEvents.length === 0) {
+          panel.innerHTML = `
+            <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 py-10 text-center text-sm text-zinc-500">
+              <span>No events scheduled on this day.</span>
+              <span class="mt-1 text-xs">Try Dec 19 – Dec 29, 2026!</span>
+            </div>
+          `;
+          return;
+        }
+
+        panel.innerHTML = dayEvents
+          .map((ev) => {
+            const st = getCardStyle(ev);
+            return `
+              <div class="rounded-2xl border border-gold/20 bg-black/45 p-4 transition hover:border-gold/50">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="rounded-full border px-2 py-0.5 text-[10px] font-semibold ${st.pill}">${ev.badgeText}</span>
+                  <span class="text-[11px] text-zinc-400">${ev.time}</span>
+                </div>
+                <h5 class="mt-2 font-serif text-base font-bold text-white">${ev.title}</h5>
+                <p class="mt-0.5 text-xs text-zinc-400">${ev.venue} • ${ev.club}</p>
+                <button
+                  type="button"
+                  data-cal-open="${ev.id}"
+                  class="mt-3 inline-flex items-center text-xs font-semibold text-gold hover:text-gold-light"
+                >
+                  View Details / Register →
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+
+        panel.querySelectorAll('[data-cal-open]').forEach((btn) => {
+          btn.addEventListener('click', () => openEventModal(btn.dataset.calOpen));
+        });
+      }
+
+      document.getElementById('cal-prev-btn').addEventListener('click', () => {
+        calMonth--;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        renderCalendar();
+      });
+      document.getElementById('cal-next-btn').addEventListener('click', () => {
+        calMonth++;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        renderCalendar();
+      });
+
+      // ============================================================
+      // 8. WIRE UP MAIN CONTROLS
+      // ============================================================
+      document.getElementById('featured-cta-btn').addEventListener('click', () => {
+        openEventModal('chaotic-events');
+      });
+
+      document.querySelectorAll('#main-club-tabs .club-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeClub = btn.dataset.club;
+          activeSubTab = 'All';
+
+          document.querySelectorAll('#main-club-tabs .club-tab').forEach((b) => {
+            b.classList.remove('active', 'active-gdg', 'active-cypher', 'active-art', 'active-sports');
+          });
+          if (activeClub === 'GDG') btn.classList.add('active-gdg');
+          else if (activeClub === 'Cypher') btn.classList.add('active-cypher');
+          else if (activeClub === 'MIT Art Circle') btn.classList.add('active-art');
+          else if (activeClub === 'Sports') btn.classList.add('active-sports');
+          else btn.classList.add('active');
+
+          applyClubThemeMode();
+          renderSubTabs();
+          renderEventsGrid();
+        });
+      });
+
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderEventsGrid();
+      });
+
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        activeClub = 'All';
+        activeSubTab = 'All';
+        searchQuery = '';
+        document.getElementById('search-input').value = '';
+        document.querySelectorAll('#main-club-tabs .club-tab').forEach((b) => {
+          b.classList.remove('active', 'active-gdg', 'active-cypher', 'active-art', 'active-sports');
+          if (b.dataset.club === 'All') b.classList.add('active');
+        });
+        applyClubThemeMode();
+        renderSubTabs();
+        renderEventsGrid();
+      });
+
+      // Exact required audition toast message
+      document.getElementById('audition-btn').addEventListener('click', () => {
+        userState.auditions.push({ club: activeClub, subTab: activeSubTab, time: Date.now() });
+        saveState();
+        showToast('HURRAY applied for auidition', 'gold');
+      });
+
+      // Royal Brand Reveal Overlay
+      const royalOverlay = document.getElementById('royal-reveal');
+      document.getElementById('crown-reveal-btn').addEventListener('click', () => {
+        royalOverlay.classList.add('open');
+      });
+      document.getElementById('landing-crown-btn').addEventListener('click', () => {
+        royalOverlay.classList.add('open');
+      });
+      document.getElementById('royal-continue-btn').addEventListener('click', () => {
+        royalOverlay.classList.remove('open');
+      });
+
+      // Page 1 <-> Page 2 Navigation
+      const pageLanding = document.getElementById('page-landing');
+      const pageHub = document.getElementById('page-hub');
+
+      function switchToPage(target) {
+        if (target === 'hub') {
+          pageLanding.classList.add('page-hidden');
+          pageHub.classList.remove('page-hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          pageHub.classList.add('page-hidden');
+          pageLanding.classList.remove('page-hidden');
+          document.body.classList.remove('tech-mode-gdg', 'tech-mode-cypher');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      document.getElementById('explore-events-btn').addEventListener('click', () => switchToPage('hub'));
+      document.getElementById('back-home-btn').addEventListener('click', () => switchToPage('landing'));
+
+      // Escape key closes modals/overlays
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeEventModal();
+          royalOverlay.classList.remove('open');
+        }
+      });
+
+      // ============================================================
+      // 9. MAGICAL CANVAS: BUTTERFLY TRAIL + DANDELION WISH BURST
+      // ============================================================
+      const canvas = document.getElementById('magic-canvas');
+      const ctx = canvas.getContext('2d');
+      let W = (canvas.width = window.innerWidth);
+      let H = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      });
+
+      const particles = [];
+      const butterflies = [];
+      const seeds = [];
+      let pointer = { x: W / 2, y: H / 2, active: false };
+      let lastSpawn = 0;
+
+      function addButterfly(x, y) {
+        butterflies.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: -0.4 - Math.random() * 0.8,
+          size: 5 + Math.random() * 5,
+          phase: Math.random() * Math.PI * 2,
+          life: 1,
+          decay: 0.008 + Math.random() * 0.008,
+        });
+      }
+
+      function addTrailParticle(x, y) {
+        particles.push({
+          x: x + (Math.random() - 0.5) * 8,
+          y: y + (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: (Math.random() - 0.5) * 0.5 - 0.25,
+          r: 1.2 + Math.random() * 1.8,
+          life: 1,
+          decay: 0.02 + Math.random() * 0.015,
+        });
+      }
+
+      function triggerDandelionWish(x, y) {
+        for (let i = 0; i < 24; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 0.8 + Math.random() * 2.2;
+          seeds.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.7,
+            size: 2.2 + Math.random() * 2.2,
+            sway: Math.random() * Math.PI * 2,
+            life: 1,
+            decay: 0.0045 + Math.random() * 0.004,
+            ivory: Math.random() > 0.45,
+          });
+        }
+      }
+
+      function handlePointerMove(x, y) {
+        pointer.x = x;
+        pointer.y = y;
+        pointer.active = true;
+        const now = performance.now();
+        if (now - lastSpawn > 28) {
+          addTrailParticle(x, y);
+          if (Math.random() < 0.22 && butterflies.length < 18) {
+            addButterfly(x, y);
+          }
+          lastSpawn = now;
+        }
+      }
+
+      window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+      window.addEventListener(
+        'touchmove',
+        (e) => {
+          if (e.touches && e.touches[0]) {
+            handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        },
+        { passive: true }
+      );
+
+      // Double-click dandelion wish (skip interactive buttons/inputs)
+      window.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button, a, input, select, textarea')) return;
+        triggerDandelionWish(e.clientX, e.clientY);
+      });
+
+      function animateCanvas() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Trail Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(0.1, p.r), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(212, 175, 55, ${p.life * 0.7})`;
+          ctx.fill();
+        }
+
+        // Fluttering Golden Butterflies
+        for (let i = butterflies.length - 1; i >= 0; i--) {
+          const b = butterflies[i];
+          b.phase += 0.22;
+          b.x += b.vx + Math.sin(b.phase * 0.4) * 0.5;
+          b.y += b.vy;
+          b.life -= b.decay;
+          if (b.life <= 0) {
+            butterflies.splice(i, 1);
+            continue;
+          }
+          const flap = Math.abs(Math.sin(b.phase)) * 0.85 + 0.15;
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.globalAlpha = b.life * 0.85;
+          ctx.fillStyle = '#F3D982';
+          ctx.shadowColor = '#D4AF37';
+          ctx.shadowBlur = 10;
+
+          // Left Wing
+          ctx.beginPath();
+          ctx.ellipse(
+            -b.size * 0.55 * flap,
+            0,
+            Math.max(0.1, b.size * 0.65 * flap),
+            Math.max(0.1, b.size * 0.45),
+            -0.35,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+
+          // Right Wing
+          ctx.beginPath();
+          ctx.ellipse(
+            b.size * 0.55 * flap,
+            0,
+            Math.max(0.1, b.size * 0.65 * flap),
+            Math.max(0.1, b.size * 0.45),
+            0.35,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        // Dandelion Wish Seeds
+        for (let i = seeds.length - 1; i >= 0; i--) {
+          const s = seeds[i];
+          s.sway += 0.04;
+          s.vx *= 0.985;
+          s.vy = s.vy * 0.985 - 0.012;
+          s.x += s.vx + Math.sin(s.sway) * 0.45;
+          s.y += s.vy;
+          s.life -= s.decay;
+          if (s.life <= 0) {
+            seeds.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.globalAlpha = s.life;
+          const color = s.ivory ? '#FFF8E7' : '#D4AF37';
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.shadowColor = '#D4AF37';
+          ctx.shadowBlur = 8;
+
+          // Tiny delicate parachute wisps
+          ctx.lineWidth = 0.8;
+          for (let k = -2; k <= 2; k++) {
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(k * 2.2, -5.5);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(0, 0, s.size * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animateCanvas);
+      }
+
+      // Initialize App
+      updateFeaturedBanner();
+      renderEventsGrid();
+      renderCalendar();
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        animateCanvas();
+      }
+    })();
+  </script>
+</body>
+</html>
